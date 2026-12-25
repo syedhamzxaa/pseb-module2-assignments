@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
-from project import clean, extract, features, load, validate  # noqa: E402
+from project import clean, extract, features, load, validate
 
 logger = logging.getLogger("pipeline")
 
