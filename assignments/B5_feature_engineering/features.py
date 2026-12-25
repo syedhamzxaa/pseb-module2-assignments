@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -109,5 +111,13 @@ def compare_with_baseline(train_arr, test_arr, y_train, y_test) -> dict:
     "linear":   sklearn LinearRegression fitted on the training arrays
     Convert predictions and y_test back with np.expm1 before measuring the error.
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    model = LinearRegression().fit(train_arr, y_train)
+    predictions = {
+        "baseline": np.full(len(y_test), y_train.mean()),
+        "linear": model.predict(test_arr),
+    }
+    actual = np.expm1(y_test)
+    return {
+        name: int(round(mean_absolute_error(actual, np.expm1(predicted)), -3))
+        for name, predicted in predictions.items()
+    }
