@@ -16,22 +16,23 @@ def load_air(path: str = "data/air_quality.csv") -> pd.DataFrame:  # keep
 
 def city_averages(air: pd.DataFrame, year: int) -> pd.Series:
     """Average PM2.5 per city in the given year, rounded to 1, highest first."""
-    # TODO: write your code here
-    raise NotImplementedError
+    one_year = air[air["date"].dt.year == year]
+    return one_year.groupby("city")["pm25"].mean().round(1).sort_values(ascending=False)
 
 
 def worst_calendar_month(air: pd.DataFrame) -> str:
     """The calendar month name ("January"...) with the highest average PM2.5 across all cities and
     both years. Hint: group by air["date"].dt.month_name()."""
-    # TODO: write your code here
-    raise NotImplementedError
+    monthly = air.groupby(air["date"].dt.month_name())["pm25"].mean()
+    return monthly.idxmax()
 
 
 def days_above(air: pd.DataFrame, threshold: float = 100.0) -> pd.Series:
     """For each city, the % of days WITH a reading whose PM2.5 is above threshold, rounded to 1,
     highest first."""
-    # TODO: write your code here
-    raise NotImplementedError
+    readings = air.dropna(subset=["pm25"])
+    share = (readings["pm25"] > threshold).groupby(readings["city"]).mean() * 100
+    return share.round(1).sort_values(ascending=False)
 
 
 def temperature_correlation(air: pd.DataFrame) -> pd.Series:
