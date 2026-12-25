@@ -38,8 +38,8 @@ def days_above(air: pd.DataFrame, threshold: float = 100.0) -> pd.Series:
 def temperature_correlation(air: pd.DataFrame) -> pd.Series:
     """For each city, the Pearson correlation between temperature_c and pm25, rounded to 2,
     in city name order."""
-    # TODO: write your code here
-    raise NotImplementedError
+    corr = air.groupby("city")[["temperature_c", "pm25"]].corr()
+    return corr.xs("temperature_c", level=1)["pm25"].round(2).sort_index()
 
 
 def year_over_year_change(air: pd.DataFrame, city: str, month: int) -> float:
@@ -47,5 +47,6 @@ def year_over_year_change(air: pd.DataFrame, city: str, month: int) -> float:
 
     (avg_2025 - avg_2024) / avg_2024 * 100
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    rows = air[(air["city"] == city) & (air["date"].dt.month == month)]
+    yearly = rows.groupby(rows["date"].dt.year)["pm25"].mean()
+    return round(float((yearly[2025] - yearly[2024]) / yearly[2024] * 100), 1)
