@@ -44,8 +44,7 @@ def clean_age(raw: pd.Series) -> pd.Series:
 
 def clean_city(raw: pd.Series) -> pd.Series:
     """Strip, lower-case and map through CITY_ALIASES; unknown -> missing."""
-    # TODO: write your code here
-    raise NotImplementedError
+    return raw.str.strip().str.lower().map(CITY_ALIASES)
 
 
 def parse_spend(raw: pd.Series) -> pd.Series:
@@ -53,8 +52,10 @@ def parse_spend(raw: pd.Series) -> pd.Series:
 
     Remove "Rs", spaces and commas; a trailing "k" means thousands. Anything else -> missing.
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    text = raw.astype("string").str.lower().str.replace(r"rs|\s|,", "", regex=True)
+    thousands = text.str.endswith("k").fillna(False).astype(bool)
+    number = pd.to_numeric(text.str.removesuffix("k"), errors="coerce").astype("float64")
+    return number.where(~thousands, number * 1000)
 
 
 def clean_satisfaction(raw: pd.Series) -> pd.Series:
