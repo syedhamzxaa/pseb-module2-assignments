@@ -1,0 +1,87 @@
+"""Assignment B5: feature engineering for house prices (data/houses.csv, synthetic listings).
+
+Goal: prepare features to predict `price_pkr` for a new listing, without leakage.
+
+    uv run pytest -v
+"""
+
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+TARGET = "price_pkr"  # keep
+SEED = 42  # keep
+
+
+def find_leaky_columns(df: pd.DataFrame) -> list[str]:
+    """Return the names of columns that could not be known before the price is set, because they are
+    computed from it. In this dataset that is exactly one column: return it in a list.
+
+    (Look at the columns and think. The test checks your answer, and DECISIONS in README asks why.)
+    """
+    # TODO: write your code here
+    raise NotImplementedError
+
+
+def drop_unusable(df: pd.DataFrame) -> pd.DataFrame:
+    """A copy without the leaky column(s) and without listing_id."""
+    # TODO: write your code here
+    raise NotImplementedError
+
+
+def add_features(df: pd.DataFrame) -> pd.DataFrame:
+    """A COPY with these changes:
+
+    total_rooms       bedrooms + bathrooms
+    area_per_bedroom  area_sqft / bedrooms, rounded to 1
+    listed_month      month number (1-12) from listed_date; then DROP listed_date
+    is_new            "Yes" if age_years < 5, "No" if 5 or more, "Unknown" if age_years is missing
+    distance_band     distance_to_center_km cut into "near" (< 5), "mid" (5 to < 15), "far" (>= 15),
+                      as text. Hint: pd.cut(..., bins=[0, 5, 15, np.inf], right=False)
+    """
+    # TODO: write your code here
+    raise NotImplementedError
+
+
+def log_target(y: pd.Series) -> pd.Series:
+    """np.log1p(y). Prices are skewed (a few very expensive houses); the log makes them more even."""
+    # TODO: write your code here
+    raise NotImplementedError
+
+
+def split(df: pd.DataFrame):
+    """X_train, X_test, y_train, y_test with test_size=0.2 and random_state=SEED.
+    X = everything except TARGET; y = log_target(TARGET). (No stratify: the target is a number.)"""
+    # TODO: write your code here
+    raise NotImplementedError
+
+
+def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
+    """A ColumnTransformer for X's columns: numeric -> median imputer + StandardScaler ("num");
+    everything else -> most-frequent imputer + OneHotEncoder(handle_unknown="ignore",
+    sparse_output=False) ("cat"). Find the column types from X itself."""
+    # TODO: write your code here
+    raise NotImplementedError
+
+
+def prepare(df: pd.DataFrame):
+    """drop_unusable -> add_features -> split -> build_preprocessor(X_train) -> fit on train only.
+
+    Return (train_array, test_array, y_train, y_test, fitted_preprocessor)."""
+    # TODO: write your code here
+    raise NotImplementedError
+
+
+def compare_with_baseline(train_arr, test_arr, y_train, y_test) -> dict:
+    """STRETCH: mean absolute error in RUPEES (not log), rounded to the nearest 1,000, for:
+
+    "baseline": predict the training mean of the log price for every house
+    "linear":   sklearn LinearRegression fitted on the training arrays
+    Convert predictions and y_test back with np.expm1 before measuring the error.
+    """
+    # TODO: write your code here
+    raise NotImplementedError
