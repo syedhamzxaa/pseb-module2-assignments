@@ -21,14 +21,14 @@ COLUMNS = ["respondent_id", "timestamp", "email", "age", "city", "monthly_spend"
 
 def parse_timestamp(raw: pd.Series) -> pd.Series:
     """Parse both TIMESTAMP_FORMATS (the second is day-first with AM/PM). Anything else -> NaT."""
-    # TODO: write your code here
-    raise NotImplementedError
+    first = pd.to_datetime(raw, format=TIMESTAMP_FORMATS[0], errors="coerce")
+    second = pd.to_datetime(raw, format=TIMESTAMP_FORMATS[1], errors="coerce")
+    return first.fillna(second)
 
 
 def clean_email(raw: pd.Series) -> pd.Series:
     """Strip spaces and lower-case."""
-    # TODO: write your code here
-    raise NotImplementedError
+    return raw.str.strip().str.lower()
 
 
 def clean_age(raw: pd.Series) -> pd.Series:
@@ -37,8 +37,9 @@ def clean_age(raw: pd.Series) -> pd.Series:
 
     Hint: raw.astype("string").str.extract(r"^\\s*(\\d+(?:\\.\\d+)?)")[0], then pd.to_numeric.
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    text = raw.astype("string").str.extract(r"^\s*(\d+(?:\.\d+)?)")[0]
+    age = pd.to_numeric(text, errors="coerce")
+    return age.where(age.between(MIN_AGE, MAX_AGE)).astype("Int64")
 
 
 def clean_city(raw: pd.Series) -> pd.Series:
