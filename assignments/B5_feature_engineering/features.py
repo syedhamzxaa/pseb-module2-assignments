@@ -41,8 +41,20 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     distance_band     distance_to_center_km cut into "near" (< 5), "mid" (5 to < 15), "far" (>= 15),
                       as text. Hint: pd.cut(..., bins=[0, 5, 15, np.inf], right=False)
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    out = df.copy()
+    out["total_rooms"] = out["bedrooms"] + out["bathrooms"]
+    out["area_per_bedroom"] = (out["area_sqft"] / out["bedrooms"]).round(1)
+    out["listed_month"] = pd.to_datetime(out["listed_date"]).dt.month
+    age = out["age_years"]
+    out["is_new"] = np.select([age.isna(), age < 5], ["Unknown", "Yes"], default="No")
+    bands = pd.cut(
+        out["distance_to_center_km"],
+        bins=[0, 5, 15, np.inf],
+        right=False,
+        labels=["near", "mid", "far"],
+    )
+    out["distance_band"] = bands.astype(str)
+    return out.drop(columns="listed_date")
 
 
 def log_target(y: pd.Series) -> pd.Series:
