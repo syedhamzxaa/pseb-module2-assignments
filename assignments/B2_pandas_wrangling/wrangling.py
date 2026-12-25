@@ -38,7 +38,7 @@ def average_order_value(orders: pd.DataFrame, items: pd.DataFrame) -> int:
     lines = _lines(orders, items)
     delivered = lines[lines["status"] == "Delivered"]
     totals = delivered.groupby("order_id")["revenue"].sum()
-    return int(round(totals.mean()))
+    return round(totals.mean())
 
 
 def aov_by_segment(orders: pd.DataFrame, items: pd.DataFrame, customers: pd.DataFrame) -> pd.Series:
@@ -106,19 +106,28 @@ def discounted_line_share(items: pd.DataFrame, products: pd.DataFrame) -> float:
 
 def products_never_sold(items: pd.DataFrame, products: pd.DataFrame) -> list[str]:
     """Names of products that appear in no order line at all, sorted A-Z."""
-    # TODO: write your code here
-    raise NotImplementedError
+    never_sold = products[~products["product_id"].isin(items["product_id"])]
+    return sorted(never_sold["name"].tolist())
 
 
 def month_over_month_growth(orders: pd.DataFrame, items: pd.DataFrame) -> pd.Series:
     """% change in delivered revenue from each month to the next, rounded to 1, indexed by the later
     month ("2025-02"...). The first month has no previous month, so it is not included."""
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders, items)
+    delivered = lines[lines["status"] == "Delivered"]
+    month = delivered["order_date"].dt.strftime("%Y-%m")
+    monthly = delivered.groupby(month)["revenue"].sum()
+    return monthly.pct_change().mul(100).round(1).iloc[1:]
 
 
 def top_customers(orders, items, customers, n: int) -> pd.DataFrame:
     """The n customers with the most delivered revenue. Columns: rank (1..n), customer_id, name, city,
     revenue. Ties broken by customer_id. Fresh index."""
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders, items)
+    delivered = lines[lines["status"] == "Delivered"]
+    totals = delivered.groupby("customer_id", as_index=False)["revenue"].sum()
+    merged = totals.merge(customers, on="customer_id")
+    ranked = merged.sort_values(["revenue", "customer_id"], ascending=[False, True])
+    top = ranked.head(n).reset_index(drop=True)
+    top["rank"] = range(1, len(top) + 1)
+    return top[["rank", "customer_id", "name", "city", "revenue"]]
