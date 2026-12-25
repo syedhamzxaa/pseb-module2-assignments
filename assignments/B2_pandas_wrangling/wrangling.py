@@ -82,21 +82,26 @@ def top_city_per_category(orders, items, products, customers) -> pd.DataFrame:
 
 def first_order_month_counts(orders: pd.DataFrame) -> pd.Series:
     """How many customers placed their FIRST order (any status) in each month ("2025-01"...), in month order."""
-    # TODO: write your code here
-    raise NotImplementedError
+    first_orders = orders.groupby("customer_id")["order_date"].min()
+    return first_orders.dt.strftime("%Y-%m").value_counts().sort_index()
 
 
 def sale_uplift(orders: pd.DataFrame, items: pd.DataFrame) -> float:
     """Average daily delivered revenue during the 11.11 sale (9-13 November 2025, inclusive) divided by
     the average daily delivered revenue in October 2025, rounded to 2."""
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders, items)
+    delivered = lines[lines["status"] == "Delivered"]
+    revenue = delivered.set_index("order_date")["revenue"].sort_index()
+    sale_daily = revenue.loc["2025-11-09":"2025-11-13"].sum() / 5
+    october_daily = revenue.loc["2025-10"].sum() / 31
+    return round(float(sale_daily / october_daily), 2)
 
 
 def discounted_line_share(items: pd.DataFrame, products: pd.DataFrame) -> float:
     """% of order lines sold below the product's list price, rounded to 1."""
-    # TODO: write your code here
-    raise NotImplementedError
+    merged = items.merge(products, on="product_id")
+    discounted = merged["unit_price"] < merged["price"]
+    return round(float(discounted.mean() * 100), 1)
 
 
 def products_never_sold(items: pd.DataFrame, products: pd.DataFrame) -> list[str]:
