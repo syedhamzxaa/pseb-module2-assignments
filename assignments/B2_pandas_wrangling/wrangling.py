@@ -53,14 +53,17 @@ def aov_by_segment(orders: pd.DataFrame, items: pd.DataFrame, customers: pd.Data
 def return_rate_by_category(orders: pd.DataFrame, items: pd.DataFrame, products: pd.DataFrame) -> pd.Series:
     """% of order LINES in each category whose order was Returned (out of all lines, any status),
     rounded to 1, highest first."""
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders, items).merge(products, on="product_id")
+    lines["returned"] = lines["status"] == "Returned"
+    rate = lines.groupby("category")["returned"].mean().mul(100).round(1)
+    return rate.sort_values(ascending=False)
 
 
 def repeat_customer_share(orders: pd.DataFrame) -> float:
     """Among customers with at least one delivered order, the % with two or more, rounded to 1."""
-    # TODO: write your code here
-    raise NotImplementedError
+    delivered = orders[orders["status"] == "Delivered"]
+    counts = delivered.groupby("customer_id")["order_id"].nunique()
+    return round(float((counts >= 2).mean() * 100), 1)
 
 
 def top_city_per_category(orders, items, products, customers) -> pd.DataFrame:
@@ -69,8 +72,12 @@ def top_city_per_category(orders, items, products, customers) -> pd.DataFrame:
     Columns: category, city, revenue. One row per category, sorted by category A-Z, fresh index.
     Hint: groupby both, then sort and drop_duplicates("category"), or idxmax.
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders, items)
+    delivered = lines[lines["status"] == "Delivered"]
+    merged = delivered.merge(products, on="product_id").merge(customers, on="customer_id")
+    totals = merged.groupby(["category", "city"], as_index=False)["revenue"].sum()
+    best = totals.sort_values("revenue", ascending=False).drop_duplicates("category")
+    return best.sort_values("category").reset_index(drop=True)
 
 
 def first_order_month_counts(orders: pd.DataFrame) -> pd.Series:
