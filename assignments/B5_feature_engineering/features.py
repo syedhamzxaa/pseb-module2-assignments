@@ -59,31 +59,47 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
 
 def log_target(y: pd.Series) -> pd.Series:
     """np.log1p(y). Prices are skewed (a few very expensive houses); the log makes them more even."""
-    # TODO: write your code here
-    raise NotImplementedError
+    return np.log1p(y)
 
 
 def split(df: pd.DataFrame):
     """X_train, X_test, y_train, y_test with test_size=0.2 and random_state=SEED.
     X = everything except TARGET; y = log_target(TARGET). (No stratify: the target is a number.)"""
-    # TODO: write your code here
-    raise NotImplementedError
+    X = df.drop(columns=TARGET)
+    y = log_target(df[TARGET])
+    return train_test_split(X, y, test_size=0.2, random_state=SEED)
 
 
 def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
     """A ColumnTransformer for X's columns: numeric -> median imputer + StandardScaler ("num");
     everything else -> most-frequent imputer + OneHotEncoder(handle_unknown="ignore",
     sparse_output=False) ("cat"). Find the column types from X itself."""
-    # TODO: write your code here
-    raise NotImplementedError
+    numeric = X.select_dtypes("number").columns.tolist()
+    categorical = [column for column in X.columns if column not in numeric]
+    numeric_steps = Pipeline(
+        [("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]
+    )
+    categorical_steps = Pipeline(
+        [
+            ("impute", SimpleImputer(strategy="most_frequent")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+        ]
+    )
+    return ColumnTransformer(
+        [("num", numeric_steps, numeric), ("cat", categorical_steps, categorical)]
+    )
 
 
 def prepare(df: pd.DataFrame):
     """drop_unusable -> add_features -> split -> build_preprocessor(X_train) -> fit on train only.
 
     Return (train_array, test_array, y_train, y_test, fitted_preprocessor)."""
-    # TODO: write your code here
-    raise NotImplementedError
+    data = add_features(drop_unusable(df))
+    X_train, X_test, y_train, y_test = split(data)
+    preprocessor = build_preprocessor(X_train)
+    train_array = preprocessor.fit_transform(X_train)
+    test_array = preprocessor.transform(X_test)
+    return train_array, test_array, y_train, y_test, preprocessor
 
 
 def compare_with_baseline(train_arr, test_arr, y_train, y_test) -> dict:
