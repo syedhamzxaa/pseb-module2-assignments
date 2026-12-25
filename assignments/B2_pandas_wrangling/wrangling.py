@@ -29,20 +29,25 @@ def _lines(orders: pd.DataFrame, items: pd.DataFrame) -> pd.DataFrame:  # keep
 
 def payment_method_share(orders: pd.DataFrame) -> pd.Series:
     """% of DELIVERED orders paid with each method, rounded to 1, largest first."""
-    # TODO: write your code here
-    raise NotImplementedError
+    delivered = orders[orders["status"] == "Delivered"]
+    return delivered["payment_method"].value_counts(normalize=True).mul(100).round(1)
 
 
 def average_order_value(orders: pd.DataFrame, items: pd.DataFrame) -> int:
     """Mean total of a delivered order, rounded to the nearest rupee (int)."""
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders, items)
+    delivered = lines[lines["status"] == "Delivered"]
+    totals = delivered.groupby("order_id")["revenue"].sum()
+    return int(round(totals.mean()))
 
 
 def aov_by_segment(orders: pd.DataFrame, items: pd.DataFrame, customers: pd.DataFrame) -> pd.Series:
     """Average delivered order value per customer segment, rounded to the nearest rupee, highest first."""
-    # TODO: write your code here
-    raise NotImplementedError
+    lines = _lines(orders, items)
+    delivered = lines[lines["status"] == "Delivered"]
+    totals = delivered.groupby(["order_id", "customer_id"], as_index=False)["revenue"].sum()
+    merged = totals.merge(customers, on="customer_id")
+    return merged.groupby("segment")["revenue"].mean().round().sort_values(ascending=False)
 
 
 def return_rate_by_category(orders: pd.DataFrame, items: pd.DataFrame, products: pd.DataFrame) -> pd.Series:
