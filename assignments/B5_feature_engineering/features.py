@@ -23,14 +23,12 @@ def find_leaky_columns(df: pd.DataFrame) -> list[str]:
 
     (Look at the columns and think. The test checks your answer, and DECISIONS in README asks why.)
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    return ["price_per_sqft"]
 
 
 def drop_unusable(df: pd.DataFrame) -> pd.DataFrame:
     """A copy without the leaky column(s) and without listing_id."""
-    # TODO: write your code here
-    raise NotImplementedError
+    return df.drop(columns=[*find_leaky_columns(df), "listing_id"])
 
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
