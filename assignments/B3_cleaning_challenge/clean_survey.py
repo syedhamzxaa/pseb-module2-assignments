@@ -79,15 +79,24 @@ def deduplicate(df: pd.DataFrame) -> pd.DataFrame:
 
     Run this on data whose timestamp and email columns are already cleaned.
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    unique = df.drop_duplicates()
+    ordered = unique.sort_values("timestamp", kind="stable")
+    return ordered.drop_duplicates("email", keep="last")
 
 
 def clean_survey(raw: pd.DataFrame) -> pd.DataFrame:
     """Apply every cleaner to its column, then deduplicate. Return the COLUMNS in order, sorted by
     respondent_id, with a fresh 0..n-1 index."""
-    # TODO: write your code here
-    raise NotImplementedError
+    df = raw.assign(
+        timestamp=parse_timestamp(raw["timestamp"]),
+        email=clean_email(raw["email"]),
+        age=clean_age(raw["age"]),
+        city=clean_city(raw["city"]),
+        monthly_spend=parse_spend(raw["monthly_spend"]),
+        satisfaction=clean_satisfaction(raw["satisfaction"]),
+        would_recommend=clean_recommend(raw["would_recommend"]),
+    )
+    return deduplicate(df)[COLUMNS].sort_values("respondent_id").reset_index(drop=True)
 
 
 def validate_survey(df: pd.DataFrame) -> list[str]:
@@ -100,5 +109,16 @@ def validate_survey(df: pd.DataFrame) -> list[str]:
     - "bad satisfaction" if any non-missing satisfaction is outside 1..5
     - "unknown city" if any non-missing city is not one of CITY_ALIASES' values
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    if not set(COLUMNS).issubset(df.columns):
+        return ["missing columns"]
+    age = pd.to_numeric(df["age"], errors="coerce").dropna()
+    satisfaction = df["satisfaction"].dropna()
+    valid_scores = pd.to_numeric(satisfaction, errors="coerce").between(1, 5)
+    checks = {
+        "duplicate emails": df["email"].duplicated().any(),
+        "bad timestamps": df["timestamp"].isna().any(),
+        "age out of range": not age.between(MIN_AGE, MAX_AGE).all(),
+        "bad satisfaction": not valid_scores.all(),
+        "unknown city": not df["city"].dropna().isin(list(CITY_ALIASES.values())).all(),
+    }
+    return pd.Series(checks).loc[lambda failed: failed].index.tolist()
