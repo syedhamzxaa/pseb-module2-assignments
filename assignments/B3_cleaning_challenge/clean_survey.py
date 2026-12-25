@@ -64,14 +64,14 @@ def clean_satisfaction(raw: pd.Series) -> pd.Series:
 
     Hint: raw.astype("string").str.extract(r"^\\s*([1-5])(?:\\s*stars?)?\\s*$")[0]
     """
-    # TODO: write your code here
-    raise NotImplementedError
+    text = raw.astype("string").str.extract(r"^\s*([1-5])(?:\s*stars?)?\s*$")[0]
+    return pd.to_numeric(text, errors="coerce").astype("Int64")
 
 
 def clean_recommend(raw: pd.Series) -> pd.Series:
     """"Yes"/"yes"/"Y" -> "Yes", "No"/"no"/"N" -> "No", anything else -> missing."""
-    # TODO: write your code here
-    raise NotImplementedError
+    answers = {"yes": "Yes", "y": "Yes", "no": "No", "n": "No"}
+    return raw.str.strip().str.lower().map(answers)
 
 
 def deduplicate(df: pd.DataFrame) -> pd.DataFrame:
