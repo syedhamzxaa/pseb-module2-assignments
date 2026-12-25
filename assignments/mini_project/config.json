@@ -1,6 +1,8 @@
 {
   "raw_dir": "data/raw",
   "output_dir": "output",
-  "test_size": 0.2,
+  "trips_file": "yellow_tripdata_2024-01.parquet",
+  "zones_file": "taxi_zone_lookup.csv",
+  "sample_rows": 300000,
   "seed": 42
 }
