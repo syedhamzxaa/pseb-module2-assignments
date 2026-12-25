@@ -1,77 +1,38 @@
-# Module 2 mini-project: Data pipeline and insight report
+# What drives taxi tips in New York?
 
-**Teams of 2** · **About 15 hours each** · **Kickoff:** Sunday 4:00 · **Due:** 21 days after the weekend
+A small data pipeline and report on tip percentages for New York yellow taxi trips in January 2024.
 
-Choose a public dataset with a real question, build a pipeline that turns raw files into a clean,
-validated, model-ready table, explore it, and present what you found. In Module 3 you'll train your
-first models on the feature table you build here.
+## Data
 
-## Example questions
+| Source | Rows | Licence |
+| --- | --- | --- |
+| [NYC TLC yellow taxi trip records, January 2024](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 2,964,624 | NYC open data, NYC.gov terms of use |
+| Taxi zone lookup table (same page) | 265 | NYC open data, NYC.gov terms of use |
 
-- What drives taxi tips in New York? (NYC TLC trip records)
-- Which countries improved air quality fastest, and what else changed there? (Our World in Data)
-- What predicts student performance? (UCI Student Performance)
-- How do house prices vary with location and size? (a property listings dataset)
-- Your own idea, with your instructor's approval before you leave on Sunday.
+The two are joined on the pickup and drop-off location ids. The pipeline takes a seeded sample of
+300,000 trips (change `sample_rows` in `config.json`) and keeps 231,548 clean card-paid trips.
 
-## Requirements
+## How to run
 
-| Area | Requirement |
-| --- | --- |
-| Data | At least 2 source files or tables that must be joined; at least 10,000 rows after joining; a licence that allows use |
-| Pipeline | `uv run python run_pipeline.py config.json` runs extract → validate → clean → features → save, with logging |
-| Validation | A `validate` step that stops the run with clear messages when input is wrong |
-| Cleaning | Every decision in `DECISIONS.md`, with counts (like B3) |
-| Output | Clean table and feature table saved as Parquet in `output/` |
-| Tests | At least 5 pytest tests on cleaning, validation and feature functions; no internet needed |
-| EDA | `notebooks/eda.ipynb` reads the pipeline's **output** (not the raw files): 5+ charts, each with a finding sentence |
-| Features | Split before fitting anything; no leaky columns; a short note on each feature in `FEATURES.md` |
-| Git | At least 15 commits from both members, merged through pull requests with reviews |
-| Docs | README: the question, data sources and licences, how to run, key findings |
-
-## Template
-
-This repository gives you a skeleton to fill in:
-
-```
-mini_project/
-├── README.md                 # replace this text with your own project README
-├── PROPOSAL.md               # fill in on Sunday and show your instructor
-├── DECISIONS.md              # cleaning decisions with counts
-├── FEATURES.md               # one line per feature: what and why
-├── config.json               # paths to raw data and output
-├── run_pipeline.py           # entry point (given)
-├── src/project/
-│   ├── extract.py            # read the raw files
-│   ├── validate.py           # list problems; stop if any
-│   ├── clean.py              # one function per cleaning step
-│   ├── features.py           # feature table + preprocessor
-│   └── load.py               # save Parquet
-├── tests/
-│   └── test_smoke.py         # replace with real tests
-├── notebooks/eda.ipynb       # create it: reads output/*.parquet
-└── data/raw/                 # your raw files (large files: add to .gitignore and document how to download)
+```bash
+uv sync
+uv run python download_data.py            # about 50 MB
+uv run python run_pipeline.py config.json # writes output/clean.parquet and output/features.parquet
+uv run pytest -v
 ```
 
-## Timeline
+Then open `notebooks/eda.ipynb` and run all cells.
 
-| When | Milestone |
-| --- | --- |
-| Sunday, before 5:00 | Team formed, `PROPOSAL.md` approved, repo created, branch protection on |
-| Day 10 | Data loaded, validated and cleaned; first EDA charts |
-| Day 17 | Pipeline runs end to end; features ready; tests pass |
-| Day 21 | Final code + an 8-minute recorded presentation + peer review issue |
-| Days 15-21 | 10-minute online viva per team |
+## Pipeline
 
-## Rubric (100 points)
+`extract` (read, sample, join) → `validate` (stops on wrong input) → `clean` → `features` → `load`
 
-| Criterion | Points | Full marks | Low marks |
-| --- | --- | --- | --- |
-| Pipeline works | 20 | One command runs it from a fresh clone; validation stops bad input with clear messages | Only runs from a notebook, or only on the authors' machine |
-| Cleaning and honesty | 15 | Every decision logged with counts; no leakage; split before fitting | Silent drops; leaky features |
-| EDA and findings | 20 | 5+ honest charts, each with a finding that has a number and a comparison | Charts without labels; descriptions instead of findings |
-| Code quality and tests | 15 | Small tested functions; ruff clean; 5+ meaningful tests | Long notebook cells copied into .py files; no tests |
-| Git and collaboration | 10 | Both members commit; PRs with reviews | One big commit |
-| Presentation and viva | 20 | Both explain and change their own code confidently | Can't explain the submitted code |
+## Key findings
 
-The presentation and viva are graded per person.
+- The median card tip is 26.3% of the fare.
+- Trips up to 1 mile average 30.9%, compared with 17.7% for trips over 20 miles.
+- Tips are highest at 18:00 (27.2%) and lowest at 05:00 (21.8%).
+- Manhattan pickups average 25.9%, against 20.8% in Queens.
+- Airport trips average 21.5%, against 25.7% for other trips.
+
+Cleaning rules and counts are in [DECISIONS.md](DECISIONS.md), features in [FEATURES.md](FEATURES.md).
