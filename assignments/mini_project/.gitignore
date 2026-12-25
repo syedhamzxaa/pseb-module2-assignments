@@ -30,3 +30,7 @@ cache/
 # Pipeline outputs
 output/
 *.parquet
+
+# Raw data: download with download_data.py
+data/raw/*
+!data/raw/.gitkeep
